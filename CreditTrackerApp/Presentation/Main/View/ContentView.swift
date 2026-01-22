@@ -11,9 +11,19 @@ struct ContentView: View {
         ZStack(alignment: .top){
            HeaderView()
             .zIndex(1)
-            ScrollView {
-                VStack(alignment: .leading){
+            ScrollView(showsIndicators: false){
+                VStack(alignment: .leading, spacing: 19){
                     MainViewContentHeader()
+                    
+                    VStack(alignment: .leading, spacing: 19){
+                        PaymentCard()
+                        PaymentCard()
+                        PaymentCard()
+                        PaymentCard()
+                        PaymentCard()
+                        
+                    }
+                    
                 }
                 .padding(.top, 130)
             }
@@ -23,3 +33,4 @@ struct ContentView: View {
         .background(.appBlack)
     }
 }
+

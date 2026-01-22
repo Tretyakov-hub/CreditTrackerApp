@@ -6,7 +6,6 @@
 //
 
 import SwiftUI
-//  MARK: - HeaderView
 // общая структура для заголовка
 struct HeaderView: View {
     var body: some View{
