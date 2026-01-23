@@ -9,13 +9,10 @@ import SwiftUI
 
 struct AddCreditView: View {
     @Environment(\.dismiss) var dismiss
-    // Доступ к базе данных
     @Environment(\.managedObjectContext) private var viewContext
     
-    // Менеджер логики
     @StateObject private var manager = CreditManager()
     
-    // Состояния полей
     @State private var name: String = ""
     @State private var amount: String = ""
     @State private var monthlyPayment: String = ""
@@ -28,10 +25,29 @@ struct AddCreditView: View {
             Color.appBackground.ignoresSafeArea()
             
             VStack(spacing: 24) {
-                Text("Добавить платеж")
-                    .font(.cygreBlack(20))
-                    .foregroundColor(.white)
-                    .padding(.top, 20)
+                // --- НОВАЯ ВЕРХНЯЯ ПАНЕЛЬ ---
+                ZStack {
+                    Text("Добавить платеж")
+                        .font(.cygreBlack(20))
+                        .foregroundColor(.white)
+                    
+                    // Кнопка закрыть (шеврон вниз) справа
+                    HStack {
+                        Spacer()
+                        Button(action: { dismiss() }) {
+                            Image(systemName: "chevron.down")
+                                .font(.system(size: 20, weight: .bold))
+                                .foregroundColor(.gray)
+                                .padding(10)
+                                .background(Color.white.opacity(0.1))
+                                .clipShape(Circle())
+                        }
+                    }
+                }
+                .padding(.top, 20)
+                .padding(.horizontal, 20)
+                
+                // ... ДАЛЬШЕ ВЕСЬ ТВОЙ СТАРЫЙ КОД БЕЗ ИЗМЕНЕНИЙ ...
                 
                 Picker("", selection: $paymentType) {
                     Text("Каждый месяц").tag(0)
@@ -83,11 +99,7 @@ struct AddCreditView: View {
                 
                 Spacer()
                 
-                // КНОПКА ДОБАВИТЬ
                 Button(action: {
-                    // Лог для проверки
-                    print("📢 ОТПРАВЛЯЮ: Имя='\(name)', Сумма='\(amount)'")
-                    
                     manager.addPayment(
                         context: viewContext,
                         title: name,
@@ -111,15 +123,12 @@ struct AddCreditView: View {
                 .padding(.bottom, 10)
             }
         }
-        .navigationBarHidden(true)
     }
 }
 
-// --- ВАЖНОЕ ИСПРАВЛЕНИЕ НИЖЕ ---
+// CustomInput остается внизу файла, как и был
 struct CustomInput: View {
     let placeholder: String
-    
-    // ЗДЕСЬ ОБЯЗАТЕЛЬНО ДОЛЖНО БЫТЬ @Binding, А НЕ @State!
     @Binding var text: String
     
     var body: some View {

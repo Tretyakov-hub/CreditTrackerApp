@@ -4,12 +4,14 @@
 //
 //  Created by Stepan Tretyakov on 23.01.2026.
 //
-
 import SwiftUI
 internal import CoreData
 
 struct DashboardView: View {
     @Environment(\.managedObjectContext) private var viewContext
+    
+    // Переменная, которая управляет открытием окна "Добавить"
+    @State private var showAddSheet = false
     
     @FetchRequest(
         sortDescriptors: [NSSortDescriptor(keyPath: \CreditEntity.date, ascending: false)],
@@ -39,7 +41,11 @@ struct DashboardView: View {
                                         .foregroundColor(.gray)
                                 }
                                 Spacer()
-                                NavigationLink(destination: AddCreditView()) {
+                                
+                                // --- ИСПРАВЛЕННАЯ КНОПКА ПЛЮС ---
+                                Button(action: {
+                                    showAddSheet = true // 1. Открываем окно
+                                }) {
                                     Image(systemName: "plus")
                                         .font(.system(size: 20, weight: .bold))
                                         .foregroundColor(.black)
@@ -48,6 +54,10 @@ struct DashboardView: View {
                                         .clipShape(Circle())
                                 }
                                 .buttonStyle(PlainButtonStyle())
+                                // 2. Привязываем модальное окно (Sheet)
+                                .sheet(isPresented: $showAddSheet) {
+                                    AddCreditView()
+                                }
                             }
                             
                             HStack {
@@ -86,7 +96,6 @@ struct DashboardView: View {
                     } else {
                         ForEach(credits) { item in
                             ZStack {
-                                // Карточка с защитой от пустых данных
                                 CreditCardView(
                                     title: (item.title?.isEmpty ?? true) ? "Без названия" : item.title!,
                                     amount: item.totalAmount,
@@ -94,7 +103,6 @@ struct DashboardView: View {
                                     date: formatDate(item.date),
                                     themeColor: getColor(for: item)
                                 )
-                                // Ссылка на детали
                                 NavigationLink(destination: CreditDetailView(item: item)) {
                                     EmptyView()
                                 }

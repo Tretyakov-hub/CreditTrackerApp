@@ -8,16 +8,12 @@
 import SwiftUI
 
 struct MainTabView: View {
-    // Настраиваем цвета таббара при инициализации
     init() {
-        // Черный фон таббара
-        UITabBar.appearance().backgroundColor = UIColor(Color.appBackground)
-        UITabBar.appearance().barTintColor = UIColor(Color.appBackground)
-        // Делаем его непрозрачным, чтобы не просвечивало
-        UITabBar.appearance().isTranslucent = false
-        
-        // Цвет неактивных иконок (серый)
+        // Настройка цветов таббара
         UITabBar.appearance().unselectedItemTintColor = UIColor.gray
+        // Делаем фон прозрачным/блюр (системный стандарт)
+        UITabBar.appearance().backgroundImage = UIImage()
+        UITabBar.appearance().backgroundColor = UIColor.systemBackground.withAlphaComponent(0.05)
     }
     
     var body: some View {
@@ -29,26 +25,13 @@ struct MainTabView: View {
                     Text("Главная")
                 }
             
-            // 2. Вкладка ПЛАТЕЖИ (наш экран добавления)
-            AddCreditView()
-                .tabItem {
-                    // Системная иконка рубля (или banknotes.fill)
-                    Image(systemName: "rublesign.circle.fill")
-                    Text("Платежи")
-                }
-            
-            // 3. Вкладка ИСТОРИЯ
+            // 2. Вкладка ИСТОРИЯ
             HistoryView()
                 .tabItem {
                     Image(systemName: "clock.fill")
                     Text("История")
                 }
         }
-        // Цвет АКТИВНОЙ иконки (наш желтый)
-        .accentColor(Color.cardYellow)
+        .accentColor(Color.cardYellow) // Желтый цвет для активной вкладки
     }
-}
-
-#Preview {
-    MainTabView()
 }
