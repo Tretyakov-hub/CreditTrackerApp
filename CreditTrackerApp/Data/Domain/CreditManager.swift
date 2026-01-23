@@ -12,7 +12,8 @@ import Combine
 
 class CreditManager: ObservableObject {
     
-    // Функция добавления с внешним контекстом
+    // ... (начало файла без изменений)
+    
     func addPayment(
         context: NSManagedObjectContext,
         title: String,
@@ -22,42 +23,56 @@ class CreditManager: ObservableObject {
         isRecurring: Bool,
         isNotify: Bool
     ) {
-        print("🟢 МЕНЕДЖЕР ПРИНЯЛ: \(title) | \(totalAmount)")
+        print("🟢 МЕНЕДЖЕР: Добавляем \(title)")
         
-        // 1. Создаем объект
-        let newItem = CreditEntity(context: context)
-        newItem.id = UUID()
-        // Если имя пустое, ставим заглушку
-        newItem.title = title.isEmpty ? "Без названия" : title
-        newItem.notes = notes
-        newItem.date = Date()
-        newItem.isRecurring = isRecurring
-        newItem.isNotifyOn = isNotify
-        
-        // 2. Чистим цифры (заменяем запятые на точки)
         let cleanTotal = totalAmount.replacingOccurrences(of: ",", with: ".")
         let cleanMonthly = monthlyPayment.replacingOccurrences(of: ",", with: ".")
         
-        // 3. Конвертируем
-        newItem.totalAmount = Double(cleanTotal) ?? 0.0
-        newItem.monthlyPayment = Double(cleanMonthly) ?? 0.0
+        let newItem = CreditEntity(context: context)
+        let newID = UUID() // Создаем ID заранее
+        newItem.id = newID
+        newItem.title = title.isEmpty ? "Без названия" : title
+        newItem.notes = notes
+        let creationDate = Date()
+        newItem.date = creationDate
+        newItem.isRecurring = isRecurring
+        newItem.isNotifyOn = isNotify
         
-        // 4. Сохраняем
+        let monthlyAmountDouble = Double(cleanMonthly) ?? 0.0
+        newItem.totalAmount = Double(cleanTotal) ?? 0.0
+        newItem.monthlyPayment = monthlyAmountDouble
+        
+        // --- ЛОГИКА УВЕДОМЛЕНИЙ ---
+        if isNotify {
+            NotificationManager.shared.scheduleNotification(
+                for: newID,
+                title: newItem.title ?? "Кредит",
+                date: creationDate,
+                amount: monthlyAmountDouble
+            )
+        }
+        
         saveContext(context)
     }
     
-    // Приватная функция сохранения
+    // ... (функция saveContext без изменений)
     private func saveContext(_ context: NSManagedObjectContext) {
         do {
             try context.save()
-            print("✅ ДАННЫЕ УСПЕШНО ЗАПИСАНЫ В БАЗУ")
+            print("✅ Сохранено")
         } catch {
-            print("❌ ОШИБКА Core Data: \(error)")
+            print("❌ Ошибка: \(error)")
         }
     }
     
-    // Функция удаления
+    // ОБНОВЛЕННАЯ ФУНКЦИЯ УДАЛЕНИЯ
     func delete(_ item: CreditEntity, context: NSManagedObjectContext) {
+        // 1. Сначала удаляем уведомление, если оно было
+        if let id = item.id {
+            NotificationManager.shared.removeNotification(id: id)
+        }
+        
+        // 2. Потом удаляем из базы
         context.delete(item)
         saveContext(context)
     }
