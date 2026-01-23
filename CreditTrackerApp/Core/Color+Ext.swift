@@ -4,21 +4,22 @@
 //
 //  Created by Stepan Tretyakov on 23.01.2026.
 //
-
-import Foundation
 import SwiftUI
 
 extension Color {
-    // Темный фон 
-    static let appBackground = Color(red: 0.11, green: 0.11, blue: 0.12)
+    // Основной темный фон
+    static let appBackground = Color(red: 0.11, green: 0.11, blue: 0.12) // #1C1C1E
     
-    // Цвета карточек
-    static let cardPink = Color(red: 1.0, green: 0.65, blue: 0.65)
-    static let cardGreen = Color(red: 0.85, green: 0.93, blue: 0.85)
-    static let cardYellow = Color(red: 1.0, green: 0.96, blue: 0.76)
+    // Розовый
+    static let cardPink = Color(red: 255/255, green: 128/255, blue: 128/255)
+    
+    //  Зеленый
+    static let cardGreen = Color(red: 211/255, green: 241/255, blue: 217/255)
+    
+    // Желтый
+    static let cardYellow = Color(red: 238/255, green: 244/255, blue: 194/255)
     
     // Текст
     static let textPrimary = Color.white
-    static let textSecondary = Color.gray
-    static let textBlack = Color.black // Для текста на светлых карточках
+    static let textBlack = Color.black
 }

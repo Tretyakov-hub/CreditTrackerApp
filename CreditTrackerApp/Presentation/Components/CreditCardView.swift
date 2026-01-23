@@ -5,8 +5,6 @@
 //  Created by Stepan Tretyakov on 23.01.2026.
 //
 
-import Foundation
-
 import SwiftUI
 
 struct CreditCardView: View {
@@ -18,38 +16,37 @@ struct CreditCardView: View {
     
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            // Заголовок 
+            // Верхняя часть
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(title)
-                        .font(.system(size: 22, weight: .black))
+                        .font(.cygreBlack(22)) // <-- Используем Cygre Black
                         .foregroundColor(.black)
                     
                     Text("\(Int(amount)) ₽ / Остаток")
-                        .font(.system(size: 14, weight: .medium))
+                        .font(.cygreRegular(14)) // <-- Используем Cygre Regular
                         .foregroundColor(.black.opacity(0.6))
                 }
                 Spacer()
-                
             }
             
-            // Текст-заглушка
+            // Описание
             Text("Автоматический расчет графика и напоминаний для клиента.")
-                .font(.system(size: 13, weight: .regular))
+                .font(.cygreLight(13)) // <-- Используем Cygre Light
                 .foregroundColor(.black.opacity(0.7))
                 .lineLimit(2)
             
-            
+            // Разделитель
             Rectangle()
                 .frame(height: 1)
                 .foregroundColor(.black.opacity(0.1))
                 .padding(.vertical, 4)
             
-            // Сумма в месяц и дата
+            // Нижняя часть
             HStack {
                 VStack(alignment: .leading) {
                     Text(String(format: "%.0f ₽ / Месяц", monthlyPayment))
-                        .font(.system(size: 18, weight: .heavy))
+                        .font(.cygreBlack(18)) // <-- Жирный шрифт для денег
                         .foregroundColor(.black)
                 }
                 
@@ -57,7 +54,7 @@ struct CreditCardView: View {
                 
                 // Бейдж с датой
                 Text("оплачен \(date)")
-                    .font(.system(size: 12, weight: .bold))
+                    .font(.cygreRegular(12)) // <-- Обычный шрифт
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)
                     .background(Color.white.opacity(0.6))
@@ -66,11 +63,9 @@ struct CreditCardView: View {
             }
             
             // Кнопка "Подробнее"
-            Button(action: {
-                
-            }) {
+            Button(action: { }) {
                 Text("Подробнее")
-                    .font(.system(size: 15, weight: .medium))
+                    .font(.cygreRegular(15))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)
                     .overlay(
@@ -81,11 +76,10 @@ struct CreditCardView: View {
             }
         }
         .padding(24)
-        .background(themeColor)
+        .background(themeColor) // <-- Используем новые точные цвета
         .cornerRadius(32)
     }
 }
-
 
 #Preview {
     ZStack {
