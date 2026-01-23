@@ -6,13 +6,17 @@
 //
 
 import SwiftUI
-import CoreData
+internal import CoreData
 
 @main
-struct CreditTrackerAppApp: App {
+struct CreditTrackerApp: App {
+    let persistenceController = PersistenceController.shared
+
     var body: some Scene {
         WindowGroup {
-            MainTabView()
+            DashboardView() // <-- Ставим наш новый экран главным
+                .environment(\.managedObjectContext, persistenceController.container.viewContext)
+                .preferredColorScheme(.dark) // Принудительно темная тема
         }
     }
 }

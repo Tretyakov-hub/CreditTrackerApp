@@ -5,7 +5,7 @@
 //  Created by Stepan Tretyakov on 17.01.2026.
 //
 
-import CoreData
+internal import CoreData
 
 struct PersistenceController {
     static let shared = PersistenceController()
