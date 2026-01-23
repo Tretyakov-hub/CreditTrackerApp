@@ -26,6 +26,7 @@ struct ContentView: View {
                     
                 }
                 .padding(.top, 130)
+                .padding(.bottom, 70)
             }
           
         }
