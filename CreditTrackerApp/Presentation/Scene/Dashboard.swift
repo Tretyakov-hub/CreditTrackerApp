@@ -10,7 +10,7 @@ internal import CoreData
 struct DashboardView: View {
     @Environment(\.managedObjectContext) private var viewContext
     
-    // Переменная, которая управляет открытием окна "Добавить"
+    // Для открытия окна добавления
     @State private var showAddSheet = false
     
     @FetchRequest(
@@ -28,7 +28,7 @@ struct DashboardView: View {
                 Color.appBackground.ignoresSafeArea()
                 
                 List {
-                    // ХЕДЕР
+                    // --- ХЕДЕР ---
                     Section {
                         VStack(alignment: .leading, spacing: 24) {
                             HStack(alignment: .top) {
@@ -42,9 +42,9 @@ struct DashboardView: View {
                                 }
                                 Spacer()
                                 
-                                // --- ИСПРАВЛЕННАЯ КНОПКА ПЛЮС ---
+                                // КНОПКА ПЛЮС
                                 Button(action: {
-                                    showAddSheet = true // 1. Открываем окно
+                                    showAddSheet = true
                                 }) {
                                     Image(systemName: "plus")
                                         .font(.system(size: 20, weight: .bold))
@@ -54,7 +54,6 @@ struct DashboardView: View {
                                         .clipShape(Circle())
                                 }
                                 .buttonStyle(PlainButtonStyle())
-                                // 2. Привязываем модальное окно (Sheet)
                                 .sheet(isPresented: $showAddSheet) {
                                     AddCreditView()
                                 }
@@ -77,7 +76,7 @@ struct DashboardView: View {
                     .listRowSeparator(.hidden)
                     .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
                     
-                    // СПИСОК
+                    // --- СПИСОК ---
                     if credits.isEmpty {
                         Section {
                             VStack(spacing: 12) {
@@ -96,13 +95,13 @@ struct DashboardView: View {
                     } else {
                         ForEach(credits) { item in
                             ZStack {
+                                // ОБНОВЛЕННЫЙ ВЫЗОВ КАРТОЧКИ
                                 CreditCardView(
-                                    title: (item.title?.isEmpty ?? true) ? "Без названия" : item.title!,
-                                    amount: item.totalAmount,
-                                    monthlyPayment: item.monthlyPayment,
-                                    date: formatDate(item.date),
+                                    item: item, // Передаем весь объект
                                     themeColor: getColor(for: item)
                                 )
+                                
+                                // Ссылка на детали
                                 NavigationLink(destination: CreditDetailView(item: item)) {
                                     EmptyView()
                                 }
@@ -125,23 +124,19 @@ struct DashboardView: View {
     
     private func deleteItems(offsets: IndexSet) {
         withAnimation {
-            offsets.map { credits[$0] }.forEach(viewContext.delete)
-            try? viewContext.save()
+            offsets.map { credits[$0] }.forEach { item in
+                CreditManager().delete(item, context: viewContext)
+            }
         }
     }
     
     private func getColor(for item: CreditEntity) -> Color {
+        // Здесь мы возвращаем БАЗОВЫЙ цвет.
+        // Красным или зеленым он станет внутри CreditCardView сам, если нужно.
         if let title = item.title?.lowercased(), title.contains("ипотека") || title.contains("долг") {
-            return .cardPink
+            return .cardPink // Лососевый
         }
-        return .cardGreen
-    }
-    
-    private func formatDate(_ date: Date?) -> String {
-        guard let date = date else { return "" }
-        let formatter = DateFormatter()
-        formatter.dateFormat = "dd.MM"
-        return formatter.string(from: date)
+        return .cardGreen // Мятный
     }
     
     private func formatCurrency(_ value: Double) -> String {

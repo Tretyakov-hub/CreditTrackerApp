@@ -7,19 +7,21 @@
 import SwiftUI
 
 extension Color {
-    // Основной темный фон
-    static let appBackground = Color(red: 0.11, green: 0.11, blue: 0.12) // #1C1C1E
+    // Основной темный фон (#1C1C1E)
+    static let appBackground = Color(red: 28/255, green: 28/255, blue: 30/255)
     
-    // Розовый
+    // --- ПАЛИТРА КАРТОЧЕК ---
+    
+    // Твой цвет (КРАСНЫЙ / ПРОСРОЧКА)
     static let cardPink = Color(red: 255/255, green: 128/255, blue: 128/255)
     
-    //  Зеленый
-    static let cardGreen = Color(red: 211/255, green: 241/255, blue: 217/255)
+    // Зеленый (ОК / ОПЛАЧЕНО)
+    static let cardGreen = Color(red: 215/255, green: 245/255, blue: 225/255)
     
-    // Желтый
-    static let cardYellow = Color(red: 238/255, green: 244/255, blue: 194/255)
+    // Желтый (АКЦЕНТ / КНОПКИ)
+    static let cardYellow = Color(red: 255/255, green: 248/255, blue: 205/255)
     
     // Текст
     static let textPrimary = Color.white
-    static let textBlack = Color.black
+    static let textBlack = Color.black.opacity(0.9)
 }

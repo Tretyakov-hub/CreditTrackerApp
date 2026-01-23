@@ -8,103 +8,128 @@
 import SwiftUI
 
 struct CreditCardView: View {
-    let title: String
-    let amount: Double
-    let monthlyPayment: Double
-    let date: String
-    let themeColor: Color
+    // Принимаем весь объект кредита, чтобы следить за изменениями
+    @ObservedObject var item: CreditEntity
     
+    let themeColor: Color // Базовый цвет (розовый/зеленый)
+    
+    // --- ЛОГИКА СТАТУСОВ ---
+    
+    // 1. День платежа (например, 15-е число)
+    var paymentDay: Int {
+        let calendar = Calendar.current
+        let day = calendar.component(.day, from: item.date ?? Date())
+        return day
+    }
+    
+    // 2. Оплачено ли в этом месяце?
+    var isPaidThisMonth: Bool {
+        guard let lastPay = item.lastPaymentDate else { return false }
+        let calendar = Calendar.current
+        return calendar.isDate(lastPay, equalTo: Date(), toGranularity: .month)
+    }
+    
+    // 3. Просрочено ли?
+    var isOverdue: Bool {
+        if item.totalAmount <= 0 { return false } // Долг закрыт - не просрочено
+        if isPaidThisMonth { return false }       // Платил - не просрочено
+        
+        let dayToday = Calendar.current.component(.day, from: Date())
+        // Если сегодня число больше, чем день платежа -> ПРОСРОЧКА
+        return dayToday > paymentDay
+    }
+    
+    // 4. Какой цвет фона выбрать?
+    var actualBackgroundColor: Color {
+        if item.totalAmount <= 0 { return Color.gray.opacity(0.3) } // Закрыт
+        if isOverdue { return .cardPink } // КРАСНЫЙ (из файла Color+Ext)
+        if isPaidThisMonth { return .cardGreen } // ЗЕЛЕНЫЙ (из файла Color+Ext)
+        return themeColor // Стандартный цвет
+    }
+    
+    // 5. Текст статуса
+    var statusText: String {
+        if item.totalAmount <= 0 { return "Закрыт" }
+        if isPaidThisMonth { return "Оплачено в этом месяце" }
+        if isOverdue { return "ПРОСРОЧЕНО!" }
+        return "Оплата \(paymentDay)-го числа"
+    }
+    
+    // -----------------------
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            // Верхняя часть
+        VStack(alignment: .leading, spacing: 16) {
+            // ВЕРХНЯЯ ЧАСТЬ
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(title)
-                        .font(.cygreBlack(22)) // <-- Используем Cygre Black
-                        .foregroundColor(.black)
+                    Text(item.title ?? "Кредит")
+                        .font(.cygreBlack(20))
+                        // Если красный фон - текст белый, иначе черный
+                        .foregroundColor(isOverdue ? .white : .black)
                     
-                    Text("\(Int(amount)) ₽ / Остаток")
-                        .font(.cygreRegular(14)) // <-- Используем Cygre Regular
-                        .foregroundColor(.black.opacity(0.6))
+                    Text("\(formatCurrency(item.totalAmount)) / Остаток")
+                        .font(.cygreRegular(14))
+                        .foregroundColor(isOverdue ? .white.opacity(0.8) : .black.opacity(0.6))
                 }
                 Spacer()
+                
+                // ИКОНКА СПРАВА
+                if item.totalAmount <= 0 || isPaidThisMonth {
+                    Image(systemName: "checkmark.circle.fill")
+                        .foregroundColor(isOverdue ? .white : .black.opacity(0.2))
+                        .font(.system(size: 24))
+                } else if isOverdue {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .foregroundColor(.white)
+                        .font(.system(size: 24))
+                } else {
+                    Image(systemName: "chart.pie.fill")
+                        .foregroundColor(.black.opacity(0.2))
+                        .font(.system(size: 24))
+                }
             }
             
-            // Описание
-            Text("Автоматический расчет графика и напоминаний для клиента.")
-                .font(.cygreLight(13))
-                .foregroundColor(.black.opacity(0.7))
-                .lineLimit(2)
+            Spacer()
             
-            // Разделитель
-            Rectangle()
-                .frame(height: 1)
-                .foregroundColor(.black.opacity(0.1))
+            // ПЛАШКА СТАТУСА
+            Text(statusText)
+                .font(.cygreBlack(13))
+                .foregroundColor(isOverdue ? .white : .black.opacity(0.5))
                 .padding(.vertical, 4)
+                .padding(.horizontal, 8)
+                .background(isOverdue ? Color.white.opacity(0.2) : Color.clear)
+                .cornerRadius(8)
             
-            // Нижняя часть
+            // НИЖНЯЯ ЧАСТЬ
             HStack {
                 VStack(alignment: .leading) {
-                    Text(String(format: "%.0f ₽ / Месяц", monthlyPayment))
-                        .font(.cygreBlack(18))
-                        .foregroundColor(.black)
+                    Text("\(formatCurrency(item.monthlyPayment)) / Мес")
+                        .font(.cygreBlack(16))
+                        .foregroundColor(isOverdue ? .white : .black)
                 }
                 
                 Spacer()
                 
-                // Бейдж с датой
-                Text("оплачен \(date)")
-                    .font(.cygreRegular(12)) 
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
-                    //.background(Color.white.opacity(0.6))
-                    .background(Color.appYell.opacity(0.8))
-                    .cornerRadius(8)
-                    .foregroundColor(.black)
-            }
-            
-            // Кнопка "Подробнее"
-            Button(action: { }) {
                 Text("Подробнее")
-                    
-                    .font(.cygreRegular(15))
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 14)
-                            .stroke(Color.black.opacity(0.1), lineWidth: 1)
-                    )
-                    
-                    .foregroundColor(.black)
-                    
+                    .font(.cygreRegular(14))
+                    .foregroundColor(isOverdue ? .white : .black)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
+                    .background(Color.white.opacity(0.5))
+                    .cornerRadius(20)
             }
         }
-        .padding(24)
-        .background(themeColor) // <-- Используем новые точные цвета
-        .cornerRadius(32)
-        
+        .padding(20)
+        .frame(height: 220)
+        .background(actualBackgroundColor) // Динамический цвет
+        .cornerRadius(30)
+        .animation(.easeInOut, value: isOverdue) // Плавная смена цвета
     }
-}
-
-#Preview {
-    ZStack {
-        Color.appBackground.ignoresSafeArea()
-        VStack {
-            CreditCardView(
-                title: "Кредит на айфон",
-                amount: 60000,
-                monthlyPayment: 3200,
-                date: "13.12",
-                themeColor: .cardGreen
-            )
-            CreditCardView(
-                title: "Долг по ипотеке",
-                amount: 3500000,
-                monthlyPayment: 21200,
-                date: "21.12",
-                themeColor: .cardPink
-            )
-        }
-        .padding()
+    
+    private func formatCurrency(_ value: Double) -> String {
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .decimal
+        formatter.groupingSeparator = " "
+        return (formatter.string(from: NSNumber(value: value)) ?? "0") + " ₽"
     }
 }

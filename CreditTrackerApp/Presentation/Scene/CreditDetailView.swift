@@ -5,23 +5,25 @@
 //  Created by Stepan Tretyakov on 23.01.2026.
 //
 
-import Foundation
 import SwiftUI
-internal import CoreData
 
 struct CreditDetailView: View {
-    // Принимаем данные конкретного кредита
     @ObservedObject var item: CreditEntity
-    
     @Environment(\.managedObjectContext) var viewContext
     @Environment(\.dismiss) var dismiss
+    
+    // Подключаем менеджер для операций оплаты
+    @StateObject private var manager = CreditManager()
+    
+    // Анимация
+    @State private var showSuccessAlert = false
     
     var body: some View {
         ZStack {
             Color.appBackground.ignoresSafeArea()
             
             VStack(spacing: 24) {
-                // --- НАВИГАЦИЯ (Кнопка назад и мусорка) ---
+                // НАВИГАЦИЯ
                 HStack {
                     Button(action: { dismiss() }) {
                         Image(systemName: "chevron.left")
@@ -29,24 +31,24 @@ struct CreditDetailView: View {
                             .foregroundColor(.white)
                     }
                     Spacer()
-                    Text("Детали платежа")
+                    Text("Детали")
                         .font(.cygreBlack(18))
                         .foregroundColor(.white)
                     Spacer()
                     Button(action: deleteItem) {
                         Image(systemName: "trash")
-                            .font(.system(size: 20))
                             .foregroundColor(.red)
                     }
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 10)
                 
-                // --- ГЛАВНАЯ ЦИФРА (СУММА) ---
+                // ЦЕНТРАЛЬНАЯ СУММА
                 VStack(spacing: 8) {
                     Text(formatCurrency(item.totalAmount))
                         .font(.cygreBlack(36))
-                        .foregroundColor(.white)
+                        // Зеленый если закрыт, иначе белый
+                        .foregroundColor(item.totalAmount <= 0 ? .green : .white)
                     
                     Text(item.title ?? "Без названия")
                         .font(.cygreRegular(16))
@@ -54,63 +56,103 @@ struct CreditDetailView: View {
                 }
                 .padding(.top, 20)
                 
-                // --- ИНФО-ПЛАШКИ ---
+                // ИНФО ПЛАШКИ
                 HStack(spacing: 12) {
                     InfoPill(icon: "banknote", text: "Платеж: \(formatCurrency(item.monthlyPayment))")
-                    if item.isRecurring {
-                        InfoPill(icon: "repeat", text: "Ежемесячно")
-                    } else {
-                        InfoPill(icon: "checkmark.circle", text: "Разово")
-                    }
+                    InfoPill(icon: "calendar", text: item.isRecurring ? "Ежемесячно" : "Разово")
                 }
                 
-                // --- ОПИСАНИЕ ---
+                // ОПИСАНИЕ
                 if let notes = item.notes, !notes.isEmpty {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("ОПИСАНИЕ")
-                            .font(.caption)
-                            .foregroundColor(.gray)
-                            .padding(.leading, 4)
-                        
-                        Text(notes)
-                            .font(.cygreRegular(16))
-                            .foregroundColor(.white)
-                            .padding()
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(Color.white.opacity(0.1))
-                            .cornerRadius(16)
-                    }
-                    .padding(.horizontal, 20)
-                    .padding(.top, 20)
+                    Text(notes)
+                        .font(.cygreRegular(14))
+                        .foregroundColor(.gray)
+                        .padding(.horizontal, 20)
+                        .padding(.top, 10)
                 }
                 
                 Spacer()
                 
-                // --- КНОПКА ЗАКРЫТЬ ---
-                Button(action: { dismiss() }) {
-                    Text("Закрыть")
+                // --- КНОПКИ УПРАВЛЕНИЯ ---
+                VStack(spacing: 12) {
+                    // Кнопка ВНЕСТИ ПЛАТЕЖ
+                    Button(action: makePayment) {
+                        HStack {
+                            Text("Внести ежемесячный платеж")
+                            if showSuccessAlert {
+                                Image(systemName: "checkmark.circle.fill")
+                            }
+                        }
                         .font(.cygreBlack(16))
                         .foregroundColor(.black)
                         .frame(maxWidth: .infinity)
                         .frame(height: 56)
-                        .background(Color.cardYellow)
+                        .background(item.totalAmount <= 0 ? Color.gray : Color.cardGreen)
                         .cornerRadius(28)
+                    }
+                    .disabled(item.totalAmount <= 0) // Если закрыт - не нажимается
+                    
+                    // Кнопка ПОГАСИТЬ ПОЛНОСТЬЮ
+                    Button(action: payOffFull) {
+                        Text("Погасить полностью")
+                            .font(.cygreRegular(16))
+                            .foregroundColor(.white)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 56)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 28)
+                                    .stroke(Color.white.opacity(0.3), lineWidth: 1)
+                            )
+                    }
+                    .disabled(item.totalAmount <= 0)
                 }
                 .padding(.horizontal, 20)
                 .padding(.bottom, 20)
+            }
+            
+            // ВСПЛЫВАШКА "ОПЛАЧЕНО"
+            if showSuccessAlert {
+                VStack {
+                    Image(systemName: "checkmark")
+                        .font(.system(size: 40))
+                        .foregroundColor(.white)
+                    Text("Оплачено!")
+                        .font(.cygreBlack(16))
+                        .foregroundColor(.white)
+                }
+                .frame(width: 140, height: 140)
+                .background(Color.black.opacity(0.8))
+                .cornerRadius(20)
+                .transition(.scale)
+                .zIndex(100)
             }
         }
         .navigationBarHidden(true)
     }
     
-    // Логика удаления
+    // ЛОГИКА ОПЛАТЫ
+    private func makePayment() {
+        manager.makePayment(item: item, context: viewContext)
+        animateSuccess()
+    }
+    
+    private func payOffFull() {
+        manager.payOffFull(item: item, context: viewContext)
+        animateSuccess()
+    }
+    
+    private func animateSuccess() {
+        withAnimation { showSuccessAlert = true }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+            withAnimation { showSuccessAlert = false }
+        }
+    }
+    
     private func deleteItem() {
-        viewContext.delete(item)
-        try? viewContext.save()
+        manager.delete(item, context: viewContext)
         dismiss()
     }
     
-    // Форматирование денег
     private func formatCurrency(_ value: Double) -> String {
         let formatter = NumberFormatter()
         formatter.numberStyle = .decimal
@@ -119,7 +161,6 @@ struct CreditDetailView: View {
     }
 }
 
-// Вспомогательный компонент для плашек
 struct InfoPill: View {
     let icon: String
     let text: String
@@ -129,7 +170,7 @@ struct InfoPill: View {
             Image(systemName: icon)
             Text(text)
         }
-        .font(.cygreRegular(14))
+        .font(.system(size: 14)) // или .cygreRegular(14)
         .foregroundColor(.white)
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
