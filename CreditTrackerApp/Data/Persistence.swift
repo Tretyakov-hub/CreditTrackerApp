@@ -12,7 +12,7 @@ struct PersistenceController {
     let container: NSPersistentContainer
 
     init(inMemory: Bool = false) {
-        container = NSPersistentContainer(name: "CreditTrackerApp") // Проверь имя тут!
+        container = NSPersistentContainer(name: "CreditTrackerApp 2") // Проверь имя тут!
         if inMemory {
             container.persistentStoreDescriptions.first!.url = URL(fileURLWithPath: "/dev/null")
         }

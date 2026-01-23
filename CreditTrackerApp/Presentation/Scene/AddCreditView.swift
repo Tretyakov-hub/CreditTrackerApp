@@ -8,52 +8,48 @@
 import SwiftUI
 
 struct AddCreditView: View {
-    @Environment(\.dismiss) var dismiss // Чтобы закрывать экран
+    @Environment(\.dismiss) var dismiss
     
-    // Поля ввода
+    // 1. ПОЛУЧАЕМ ДОСТУП К БАЗЕ ДАННЫХ ЭКРАНА
+    @Environment(\.managedObjectContext) private var viewContext
+    
+    @StateObject private var manager = CreditManager()
+    
     @State private var name: String = ""
     @State private var amount: String = ""
     @State private var monthlyPayment: String = ""
     @State private var description: String = ""
     @State private var isNotifyOn: Bool = true
-    @State private var paymentType = 0 // 0 - Ежемесячно, 1 - Разово
+    @State private var paymentType = 0
     
     var body: some View {
         ZStack {
             Color.appBackground.ignoresSafeArea()
             
             VStack(spacing: 24) {
-                // Заголовок экрана
                 Text("Добавить платеж")
                     .font(.cygreBlack(20))
                     .foregroundColor(.white)
                     .padding(.top, 20)
                 
-                // Переключатель (Segmented Control)
                 Picker("", selection: $paymentType) {
                     Text("Каждый месяц").tag(0)
                     Text("Разово").tag(1)
                 }
                 .pickerStyle(.segmented)
-                .colorScheme(.dark) // Темный стиль переключателя
+                .colorScheme(.dark)
                 .padding(.horizontal, 20)
                 
-                // --- БЛОК ПОЛЕЙ ВВОДА ---
                 VStack(spacing: 16) {
-                    
-                    // Поле названия
                     CustomInput(placeholder: "Название платежа", text: $name)
                     
-                    // Два поля в ряд (Сумма и Платеж)
                     HStack(spacing: 12) {
                         CustomInput(placeholder: "Общая сумма", text: $amount)
                             .keyboardType(.decimalPad)
-                        
                         CustomInput(placeholder: "Ежемес. платеж", text: $monthlyPayment)
                             .keyboardType(.decimalPad)
                     }
                     
-                    // Поле описания (TextEditor)
                     ZStack(alignment: .topLeading) {
                         if description.isEmpty {
                             Text("Описание")
@@ -63,7 +59,7 @@ struct AddCreditView: View {
                                 .padding(.vertical, 16)
                         }
                         TextEditor(text: $description)
-                            .scrollContentBackground(.hidden) // Убираем стандартный фон
+                            .scrollContentBackground(.hidden)
                             .background(Color.white)
                             .cornerRadius(28)
                             .foregroundColor(.black)
@@ -71,7 +67,6 @@ struct AddCreditView: View {
                             .frame(height: 120)
                     }
                     
-                    // Тоггл уведомлений
                     HStack {
                         Text("Уведомления о платеже")
                             .font(.cygreRegular(14))
@@ -86,9 +81,22 @@ struct AddCreditView: View {
                 
                 Spacer()
                 
-                // --- ЖЕЛТАЯ КНОПКА ---
+                // 2. ОБНОВЛЕННАЯ КНОПКА
                 Button(action: {
-                    dismiss() // Пока просто закрывает экран
+                    print("Кнопка нажата. Данные: \(name), \(amount)")
+                    
+                    // Передаем viewContext внутрь менеджера!
+                    manager.addPayment(
+                        context: viewContext, // <--- ВОТ ЭТО ГЛАВНОЕ
+                        title: name,
+                        totalAmount: amount,
+                        monthlyPayment: monthlyPayment,
+                        notes: description,
+                        isRecurring: paymentType == 0,
+                        isNotify: isNotifyOn
+                    )
+                    
+                    dismiss()
                 }) {
                     Text("Добавить")
                         .font(.cygreBlack(16))
@@ -102,27 +110,22 @@ struct AddCreditView: View {
                 .padding(.bottom, 10)
             }
         }
-        .navigationBarHidden(true) // Скрываем стандартную кнопку "Назад"
+        .navigationBarHidden(true)
     }
 }
-
-// Вспомогательный компонент для красивого поля ввода
+// Вспомогательный компонент (вставь это в самом низу файла, вне основной структуры)
 struct CustomInput: View {
     let placeholder: String
     @Binding var text: String
     
     var body: some View {
         TextField(placeholder, text: $text)
-            .font(.cygreRegular(16))
+            .font(.system(size: 16)) // Можно заменить на .cygreRegular(16), если шрифты работают
             .padding(.horizontal, 20)
             .frame(height: 56)
             .background(Color.white)
             .cornerRadius(28)
             .foregroundColor(.black)
-            .colorScheme(.light) // Чтобы курсор и плейсхолдер были темными
+            .colorScheme(.light) // Чтобы плейсхолдер был серым
     }
-}
-
-#Preview {
-    AddCreditView()
 }

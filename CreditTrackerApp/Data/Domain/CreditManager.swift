@@ -8,15 +8,15 @@
 import Foundation
 internal import CoreData
 import SwiftUI
-import Combine // <--- ЭТО ВАЖНО для ObservableObject
+import Combine
 
 class CreditManager: ObservableObject {
     
-    // Доступ к базе данных
-    let context = PersistenceController.shared.container.viewContext
+    // ВНИМАНИЕ: Тут НЕ должно быть строки "let context = ..."
+    // Мы получаем контекст только внутри функции addPayment
     
-    // Метод добавления
     func addPayment(
+        context: NSManagedObjectContext, // <--- Важный аргумент
         title: String,
         totalAmount: String,
         monthlyPayment: String,
@@ -24,28 +24,15 @@ class CreditManager: ObservableObject {
         isRecurring: Bool,
         isNotify: Bool
     ) {
-        print("🟢 Старт сохранения: \(title)")
-        
-        // Защита от запятых (10,5 -> 10.5)
-        let cleanTotal = totalAmount.replacingOccurrences(of: ",", with: ".")
-        let cleanMonthly = monthlyPayment.replacingOccurrences(of: ",", with: ".")
+        // ... (твой код конвертации) ...
         
         let newItem = CreditEntity(context: context)
-        newItem.id = UUID()
-        newItem.title = title
-        newItem.notes = notes
-        newItem.date = Date()
-        newItem.isRecurring = isRecurring
-        newItem.isNotifyOn = isNotify
+        // ... (заполнение полей) ...
         
-        newItem.totalAmount = Double(cleanTotal) ?? 0.0
-        newItem.monthlyPayment = Double(cleanMonthly) ?? 0.0
-        
-        saveContext()
+        saveContext(context)
     }
     
-    // Метод сохранения
-    private func saveContext() {
+    private func saveContext(_ context: NSManagedObjectContext) {
         do {
             try context.save()
             print("✅ Сохранено!")
@@ -54,9 +41,8 @@ class CreditManager: ObservableObject {
         }
     }
     
-    // Метод удаления
-    func delete(_ item: CreditEntity) {
+    func delete(_ item: CreditEntity, context: NSManagedObjectContext) {
         context.delete(item)
-        saveContext()
+        saveContext(context)
     }
 }
