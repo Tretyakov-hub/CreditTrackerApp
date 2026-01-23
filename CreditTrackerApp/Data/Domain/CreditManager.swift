@@ -12,11 +12,9 @@ import Combine
 
 class CreditManager: ObservableObject {
     
-    // ВНИМАНИЕ: Тут НЕ должно быть строки "let context = ..."
-    // Мы получаем контекст только внутри функции addPayment
-    
+    // Функция добавления с внешним контекстом
     func addPayment(
-        context: NSManagedObjectContext, // <--- Важный аргумент
+        context: NSManagedObjectContext,
         title: String,
         totalAmount: String,
         monthlyPayment: String,
@@ -24,23 +22,41 @@ class CreditManager: ObservableObject {
         isRecurring: Bool,
         isNotify: Bool
     ) {
-        // ... (твой код конвертации) ...
+        print("🟢 МЕНЕДЖЕР ПРИНЯЛ: \(title) | \(totalAmount)")
         
+        // 1. Создаем объект
         let newItem = CreditEntity(context: context)
-        // ... (заполнение полей) ...
+        newItem.id = UUID()
+        // Если имя пустое, ставим заглушку
+        newItem.title = title.isEmpty ? "Без названия" : title
+        newItem.notes = notes
+        newItem.date = Date()
+        newItem.isRecurring = isRecurring
+        newItem.isNotifyOn = isNotify
         
+        // 2. Чистим цифры (заменяем запятые на точки)
+        let cleanTotal = totalAmount.replacingOccurrences(of: ",", with: ".")
+        let cleanMonthly = monthlyPayment.replacingOccurrences(of: ",", with: ".")
+        
+        // 3. Конвертируем
+        newItem.totalAmount = Double(cleanTotal) ?? 0.0
+        newItem.monthlyPayment = Double(cleanMonthly) ?? 0.0
+        
+        // 4. Сохраняем
         saveContext(context)
     }
     
+    // Приватная функция сохранения
     private func saveContext(_ context: NSManagedObjectContext) {
         do {
             try context.save()
-            print("✅ Сохранено!")
+            print("✅ ДАННЫЕ УСПЕШНО ЗАПИСАНЫ В БАЗУ")
         } catch {
-            print("❌ Ошибка сохранения: \(error)")
+            print("❌ ОШИБКА Core Data: \(error)")
         }
     }
     
+    // Функция удаления
     func delete(_ item: CreditEntity, context: NSManagedObjectContext) {
         context.delete(item)
         saveContext(context)

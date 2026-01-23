@@ -9,12 +9,13 @@ import SwiftUI
 
 struct AddCreditView: View {
     @Environment(\.dismiss) var dismiss
-    
-    // 1. ПОЛУЧАЕМ ДОСТУП К БАЗЕ ДАННЫХ ЭКРАНА
+    // Доступ к базе данных
     @Environment(\.managedObjectContext) private var viewContext
     
+    // Менеджер логики
     @StateObject private var manager = CreditManager()
     
+    // Состояния полей
     @State private var name: String = ""
     @State private var amount: String = ""
     @State private var monthlyPayment: String = ""
@@ -46,6 +47,7 @@ struct AddCreditView: View {
                     HStack(spacing: 12) {
                         CustomInput(placeholder: "Общая сумма", text: $amount)
                             .keyboardType(.decimalPad)
+                        
                         CustomInput(placeholder: "Ежемес. платеж", text: $monthlyPayment)
                             .keyboardType(.decimalPad)
                     }
@@ -81,13 +83,13 @@ struct AddCreditView: View {
                 
                 Spacer()
                 
-                // 2. ОБНОВЛЕННАЯ КНОПКА
+                // КНОПКА ДОБАВИТЬ
                 Button(action: {
-                    print("Кнопка нажата. Данные: \(name), \(amount)")
+                    // Лог для проверки
+                    print("📢 ОТПРАВЛЯЮ: Имя='\(name)', Сумма='\(amount)'")
                     
-                    // Передаем viewContext внутрь менеджера!
                     manager.addPayment(
-                        context: viewContext, // <--- ВОТ ЭТО ГЛАВНОЕ
+                        context: viewContext,
                         title: name,
                         totalAmount: amount,
                         monthlyPayment: monthlyPayment,
@@ -95,7 +97,6 @@ struct AddCreditView: View {
                         isRecurring: paymentType == 0,
                         isNotify: isNotifyOn
                     )
-                    
                     dismiss()
                 }) {
                     Text("Добавить")
@@ -113,19 +114,21 @@ struct AddCreditView: View {
         .navigationBarHidden(true)
     }
 }
-// Вспомогательный компонент (вставь это в самом низу файла, вне основной структуры)
+
+// --- ВАЖНОЕ ИСПРАВЛЕНИЕ НИЖЕ ---
 struct CustomInput: View {
     let placeholder: String
+    
+    // ЗДЕСЬ ОБЯЗАТЕЛЬНО ДОЛЖНО БЫТЬ @Binding, А НЕ @State!
     @Binding var text: String
     
     var body: some View {
         TextField(placeholder, text: $text)
-            .font(.system(size: 16)) // Можно заменить на .cygreRegular(16), если шрифты работают
             .padding(.horizontal, 20)
             .frame(height: 56)
             .background(Color.white)
             .cornerRadius(28)
             .foregroundColor(.black)
-            .colorScheme(.light) // Чтобы плейсхолдер был серым
+            .colorScheme(.light)
     }
 }
