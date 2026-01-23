@@ -5,120 +5,121 @@
 //  Created by Stepan Tretyakov on 23.01.2026.
 //
 
-import Foundation
 import SwiftUI
 
 struct AddCreditView: View {
-    // Чтобы закрывать экран после сохранения
-    @Environment(\.dismiss) var dismiss
+    @Environment(\.dismiss) var dismiss // Чтобы закрывать экран
     
-    // Состояния полей
-    @State private var paymentType = 0 // 0 - Каждый месяц, 1 - Разово
+    // Поля ввода
     @State private var name: String = ""
     @State private var amount: String = ""
     @State private var monthlyPayment: String = ""
     @State private var description: String = ""
     @State private var isNotifyOn: Bool = true
+    @State private var paymentType = 0 // 0 - Ежемесячно, 1 - Разово
     
     var body: some View {
         ZStack {
-            // Темный фон
             Color.appBackground.ignoresSafeArea()
             
             VStack(spacing: 24) {
-                // Заголовок
+                // Заголовок экрана
                 Text("Добавить платеж")
-                    .font(.system(size: 20, weight: .bold))
+                    .font(.cygreBlack(20))
                     .foregroundColor(.white)
                     .padding(.top, 20)
                 
                 // Переключатель (Segmented Control)
-                Picker("Тип", selection: $paymentType) {
+                Picker("", selection: $paymentType) {
                     Text("Каждый месяц").tag(0)
                     Text("Разово").tag(1)
                 }
                 .pickerStyle(.segmented)
-                .colorScheme(.dark) // Чтобы выглядело красиво на темном
-                .padding(.horizontal)
+                .colorScheme(.dark) // Темный стиль переключателя
+                .padding(.horizontal, 20)
                 
-                // Поля ввода
+                // --- БЛОК ПОЛЕЙ ВВОДА ---
                 VStack(spacing: 16) {
-                    // Текстовое поле для Имени
-                    CustomTextField(placeholder: "Название платежа", text: $name)
+                    
+                    // Поле названия
+                    CustomInput(placeholder: "Название платежа", text: $name)
                     
                     // Два поля в ряд (Сумма и Платеж)
                     HStack(spacing: 12) {
-                        CustomTextField(placeholder: "Общая сумма", text: $amount)
+                        CustomInput(placeholder: "Общая сумма", text: $amount)
                             .keyboardType(.decimalPad)
                         
-                        CustomTextField(placeholder: "Ежемес. платеж", text: $monthlyPayment)
+                        CustomInput(placeholder: "Ежемес. платеж", text: $monthlyPayment)
                             .keyboardType(.decimalPad)
                     }
                     
-                    // Большое поле описания
+                    // Поле описания (TextEditor)
                     ZStack(alignment: .topLeading) {
                         if description.isEmpty {
                             Text("Описание")
+                                .font(.cygreRegular(16))
                                 .foregroundColor(.gray)
                                 .padding(.horizontal, 20)
                                 .padding(.vertical, 16)
                         }
                         TextEditor(text: $description)
-                            .scrollContentBackground(.hidden)
+                            .scrollContentBackground(.hidden) // Убираем стандартный фон
                             .background(Color.white)
-                            .cornerRadius(24)
+                            .cornerRadius(28)
                             .foregroundColor(.black)
+                            .font(.cygreRegular(16))
                             .frame(height: 120)
                     }
                     
                     // Тоггл уведомлений
                     HStack {
                         Text("Уведомления о платеже")
+                            .font(.cygreRegular(14))
                             .foregroundColor(.gray)
-                            .font(.system(size: 14))
                         Spacer()
                         Toggle("", isOn: $isNotifyOn)
                             .labelsHidden()
                             .tint(Color.cardYellow)
                     }
                 }
-                .padding(.horizontal)
+                .padding(.horizontal, 20)
                 
                 Spacer()
                 
-                // Желтая кнопка "Добавить"
+                // --- ЖЕЛТАЯ КНОПКА ---
                 Button(action: {
-                    // Пока просто закрываем, логику добавим позже
-                    dismiss()
+                    dismiss() // Пока просто закрывает экран
                 }) {
                     Text("Добавить")
-                        .font(.system(size: 16, weight: .bold))
+                        .font(.cygreBlack(16))
                         .foregroundColor(.black)
                         .frame(maxWidth: .infinity)
                         .frame(height: 56)
                         .background(Color.cardYellow)
                         .cornerRadius(28)
                 }
-                .padding(.horizontal)
-                .padding(.bottom, 20)
+                .padding(.horizontal, 20)
+                .padding(.bottom, 10)
             }
         }
+        .navigationBarHidden(true) // Скрываем стандартную кнопку "Назад"
     }
 }
 
-// Вспомогательный компонент для красивых белых полей (как на макете)
-struct CustomTextField: View {
-    var placeholder: String
+// Вспомогательный компонент для красивого поля ввода
+struct CustomInput: View {
+    let placeholder: String
     @Binding var text: String
     
     var body: some View {
         TextField(placeholder, text: $text)
+            .font(.cygreRegular(16))
             .padding(.horizontal, 20)
             .frame(height: 56)
             .background(Color.white)
             .cornerRadius(28)
             .foregroundColor(.black)
-            .colorScheme(.light) // Чтобы плейсхолдер был серым
+            .colorScheme(.light) // Чтобы курсор и плейсхолдер были темными
     }
 }
 

@@ -14,9 +14,10 @@ struct CreditTrackerApp: App {
 
     var body: some Scene {
         WindowGroup {
-            DashboardView() // <-- Ставим наш новый экран главным
+            
+            MainTabView()
                 .environment(\.managedObjectContext, persistenceController.container.viewContext)
-                .preferredColorScheme(.dark) // Принудительно темная тема
+                .preferredColorScheme(.dark)
         }
     }
 }

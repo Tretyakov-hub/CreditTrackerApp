@@ -32,7 +32,7 @@ struct CreditCardView: View {
             
             // Описание
             Text("Автоматический расчет графика и напоминаний для клиента.")
-                .font(.cygreLight(13)) // <-- Используем Cygre Light
+                .font(.cygreLight(13))
                 .foregroundColor(.black.opacity(0.7))
                 .lineLimit(2)
             
@@ -46,7 +46,7 @@ struct CreditCardView: View {
             HStack {
                 VStack(alignment: .leading) {
                     Text(String(format: "%.0f ₽ / Месяц", monthlyPayment))
-                        .font(.cygreBlack(18)) // <-- Жирный шрифт для денег
+                        .font(.cygreBlack(18))
                         .foregroundColor(.black)
                 }
                 
@@ -54,10 +54,11 @@ struct CreditCardView: View {
                 
                 // Бейдж с датой
                 Text("оплачен \(date)")
-                    .font(.cygreRegular(12)) // <-- Обычный шрифт
+                    .font(.cygreRegular(12)) 
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)
-                    .background(Color.white.opacity(0.6))
+                    //.background(Color.white.opacity(0.6))
+                    .background(Color.appYell.opacity(0.8))
                     .cornerRadius(8)
                     .foregroundColor(.black)
             }
@@ -65,6 +66,7 @@ struct CreditCardView: View {
             // Кнопка "Подробнее"
             Button(action: { }) {
                 Text("Подробнее")
+                    
                     .font(.cygreRegular(15))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)
@@ -72,12 +74,15 @@ struct CreditCardView: View {
                         RoundedRectangle(cornerRadius: 14)
                             .stroke(Color.black.opacity(0.1), lineWidth: 1)
                     )
+                    
                     .foregroundColor(.black)
+                    
             }
         }
         .padding(24)
         .background(themeColor) // <-- Используем новые точные цвета
         .cornerRadius(32)
+        
     }
 }
 
