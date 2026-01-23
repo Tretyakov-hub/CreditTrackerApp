@@ -12,8 +12,7 @@ import CoreData
 struct CreditTrackerAppApp: App {
     var body: some Scene {
         WindowGroup {
-            ContentView()
-                
+            MainTabView()
         }
     }
 }
